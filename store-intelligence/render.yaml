@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: store-intelligence-api
+    runtime: docker
+    dockerfilePath: ./api/Dockerfile
+    envVars:
+      - key: PORT
+        value: 8000
+
+  - type: web
+    name: store-intelligence-dashboard
+    runtime: docker
+    dockerfilePath: ./dashboard/Dockerfile
+    envVars:
+      - key: PORT
+        value: 3000
+
+  - type: worker
+    name: store-intelligence-pipeline
+    runtime: docker
+    dockerfilePath: ./pipeline/Dockerfile
