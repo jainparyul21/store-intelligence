@@ -1,0 +1,68 @@
+version: "3.9"
+
+services:
+  pipeline:
+    build:
+      context: ./pipeline
+      dockerfile: Dockerfile
+    container_name: si_pipeline
+    volumes:
+      - ./data:/app/data
+      - ./footage:/app/footage
+      - pipeline_db:/app/db
+    environment:
+      - DB_PATH=/app/db/events.db
+      - FOOTAGE_DIR=/app/footage
+      - SALES_CSV=/app/data/sales.csv
+      - STORE_LAYOUT=/app/data/store_layout.xlsx
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - si_net
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: si_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - pipeline_db:/app/db
+      - ./data:/app/data
+    environment:
+      - DB_PATH=/app/db/events.db
+      - SALES_CSV=/app/data/sales.csv
+    depends_on:
+      - pipeline
+    networks:
+      - si_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: si_dashboard
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    networks:
+      - si_net
+
+volumes:
+  pipeline_db:
+
+networks:
+  si_net:
+    driver: bridge
