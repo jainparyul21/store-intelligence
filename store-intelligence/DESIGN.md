@@ -2,7 +2,6 @@
 
 **Author:** Paryul Jain  
 **Store:** Purplle — Brigade Road, Bangalore  
-**Challenge:** Purplle Tech Challenge 2026 — Round 2
 
 ---
 
