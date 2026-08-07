@@ -96,9 +96,6 @@ cd store-intelligence
 docker compose up --build
 ```
 
-- **Dashboard:** `http://localhost:3000`
-- **API Docs:** `http://localhost:8000/docs`
-
 ---
 
 ## 📈 Analytics Generated
